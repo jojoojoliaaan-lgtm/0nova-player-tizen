@@ -1,0 +1,12 @@
+{
+  "portals": {
+    "1001001": {
+      "name": "My IPTV Provider",
+      "server": "http://example-iptv-server.com:8080"
+    },
+    "DEMO1": {
+      "name": "Second Server Example",
+      "server": "http://another-server.com:25461"
+    }
+  }
+}

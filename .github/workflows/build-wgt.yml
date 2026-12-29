@@ -1,0 +1,30 @@
+name: Build Samsung Tizen WGT
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  package-wgt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package unsigned WGT archive
+        run: |
+          mkdir -p dist
+          zip -r dist/0NovaPlayer.wgt \
+            config.xml \
+            index.html \
+            css \
+            js \
+            assets \
+            -x "*.DS_Store"
+
+      - name: Upload WGT artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 0NovaPlayer-wgt
+          path: dist/0NovaPlayer.wgt

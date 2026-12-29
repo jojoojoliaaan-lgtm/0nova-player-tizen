@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="description" content="0Nova Player — Smart IPTV Media Player for Samsung Tizen TV supporting Portal Code, Xtream Codes, and M3U playlists."/>
+    <title>0Nova Player — Samsung TV IPTV</title>
+    <link rel="icon" href="assets/icon-117.png" type="image/png"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body class="rtl">
+
+    <!-- ==================== SPLASH SCREEN ==================== -->
+    <section id="screen-splash" class="screen active">
+        <div class="splash-center">
+            <img src="assets/icon.png" alt="0Nova Player" class="splash-logo"/>
+            <h1 class="splash-title">0Nova Player</h1>
+            <p class="splash-sub" data-i18n="appTagline">مشغل IPTV ذكي لشاشات سامسونج</p>
+            <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+        </div>
+    </section>
+
+    <!-- ==================== ADD / MANAGE PLAYLIST SCREEN ==================== -->
+    <section id="screen-setup" class="screen">
+        <header class="setup-topbar">
+            <div class="brand-inline">
+                <img src="assets/icon-117.png" alt="" class="brand-mini-icon"/>
+                <span class="brand-name">0Nova Player</span>
+            </div>
+            <div class="setup-top-actions">
+                <button id="btn-setup-lang" class="btn-chip focusable" type="button">English</button>
+                <button id="btn-setup-settings" class="btn-chip focusable" type="button" data-i18n="settings">الإعدادات</button>
+                <button id="btn-setup-back" class="btn-chip focusable hidden" type="button" data-i18n="back">رجوع</button>
+            </div>
+        </header>
+
+        <div class="setup-wrapper">
+            <h2 id="setup-title" class="setup-heading" data-i18n="addPlaylistTitle">إضافة قائمة تشغيل جديدة</h2>
+
+            <div class="setup-split">
+                <!-- Form Column -->
+                <div class="setup-form-col">
+                    <div class="playlist-tabs" role="tablist">
+                        <button type="button" class="tab-btn focusable" data-tab="xc" data-i18n="tabXC">XC</button>
+                        <button type="button" class="tab-btn focusable" data-tab="code" data-i18n="tabCode">Code</button>
+                        <button type="button" class="tab-btn focusable active" data-tab="portal" data-i18n="tabPortalCode">Portal Code</button>
+                    </div>
+
+                    <form id="playlist-form" class="playlist-form" autocomplete="off">
+                        <div class="field-group">
+                            <input id="inp-pl-name" class="tv-input focusable" type="text" placeholder="اسم القائمة" data-i18n-ph="playlistName"/>
+                        </div>
+
+                        <!-- Portal Code field -->
+                        <div id="field-portal-code" class="field-group">
+                            <input id="inp-pl-portal" class="tv-input focusable" type="text" placeholder="كود البوابة (Portal Code)" data-i18n-ph="portalCodeLabel"/>
+                        </div>
+
+                        <!-- XC Server URL field -->
+                        <div id="field-server-url" class="field-group hidden">
+                            <input id="inp-pl-server" class="tv-input focusable" type="text" placeholder="http://server.com:8080" data-i18n-ph="serverUrlPh"/>
+                        </div>
+
+                        <!-- Activation Code / M3U field -->
+                        <div id="field-code-m3u" class="field-group hidden">
+                            <input id="inp-pl-code" class="tv-input focusable" type="text" placeholder="http://.../playlist.m3u8 أو كود التفعيل" data-i18n-ph="codeOrM3uPh"/>
+                        </div>
+
+                        <!-- Username & Password fields (XC + Portal Code) -->
+                        <div id="field-username" class="field-group">
+                            <input id="inp-pl-user" class="tv-input focusable" type="text" placeholder="اسم المستخدم" data-i18n-ph="usernameLabel"/>
+                        </div>
+                        <div id="field-password" class="field-group">
+                            <input id="inp-pl-pass" class="tv-input focusable" type="password" placeholder="كلمة المرور" data-i18n-ph="passwordLabel"/>
+                        </div>
+
+                        <p id="setup-portal-hint" class="setup-hint" data-i18n="portalHint">
+                            يمكنك ربط أكواد البوابة الخاصة بك من الإعدادات → إدارة أكواد البوابة (Portal Codes)، أو كتابة رابط السيرفر مباشرة.
+                        </p>
+
+                        <div id="setup-error" class="form-error hidden"></div>
+
+                        <button id="btn-pl-save" class="btn-save focusable" type="submit" data-i18n="save">حفظ</button>
+                    </form>
+                </div>
+
+                <!-- Vertical OR Divider -->
+                <div class="setup-divider">
+                    <div class="divider-line"></div>
+                    <span class="divider-or" data-i18n="orDivider">أو</span>
+                    <div class="divider-line"></div>
+                </div>
+
+                <!-- QR & Device Info Column -->
+                <div class="setup-qr-col">
+                    <p class="qr-label" data-i18n="scanFromPhone">امسح الكود للإضافة من الجوال</p>
+                    <div id="setup-qr-box" class="qr-box"></div>
+                    <div class="device-meta">
+                        <div><span data-i18n="deviceInfoMac">MAC</span>: <strong id="lbl-device-mac">--:--:--:--:--:--</strong></div>
+                        <div><span data-i18n="deviceInfoId">Device ID</span>: <strong id="lbl-device-id">--------</strong></div>
+                    </div>
+                    <button id="btn-try-demo" class="btn-secondary focusable" type="button" data-i18n="tryDemo">تجربة فورية (Demo)</button>
+                </div>
+            </div>
+
+            <!-- Saved Playlists Strip -->
+            <div id="saved-playlists-wrap" class="saved-playlists-wrap hidden">
+                <h3 class="saved-title" data-i18n="savedPlaylists">قوائم التشغيل المحفوظة</h3>
+                <div id="saved-playlists-list" class="saved-playlists-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== HOME DASHBOARD SCREEN ==================== -->
+    <section id="screen-home" class="screen">
+        <header class="app-header">
+            <div class="header-left">
+                <img src="assets/icon-117.png" alt="" class="brand-mini-icon"/>
+                <div class="header-brand-text">
+                    <span class="brand-name">0Nova Player</span>
+                    <span id="home-active-playlist" class="header-playlist-chip"></span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="btn-home-search" class="icon-btn focusable" type="button" title="Search">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+                    <span data-i18n="search">بحث</span>
+                </button>
+                <button id="btn-home-refresh" class="icon-btn focusable" type="button" title="Refresh">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+                </button>
+                <button id="btn-home-settings" class="icon-btn focusable" type="button" title="Settings">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+                <div class="live-clock" id="home-clock">00:00</div>
+            </div>
+        </header>
+
+        <main class="home-main">
+            <div class="status-strip">
+                <div id="home-account-status" class="status-pill status-active"></div>
+                <div id="home-account-expiry" class="status-meta"></div>
+                <div id="home-parental-badge" class="status-meta"></div>
+            </div>
+
+            <div class="home-tiles">
+                <button type="button" class="home-tile tile-live focusable" data-nav="live">
+                    <div class="tile-icon">
+                        <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="14" rx="2"/><polyline points="8 2 12 6 16 2"/></svg>
+                    </div>
+                    <div class="tile-title" data-i18n="liveTv">البث المباشر</div>
+                    <div id="home-count-live" class="tile-count">0</div>
+                </button>
+
+                <button type="button" class="home-tile tile-movies focusable" data-nav="movies">
+                    <div class="tile-icon">
+                        <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/></svg>
+                    </div>
+                    <div class="tile-title" data-i18n="movies">الأفلام</div>
+                    <div id="home-count-movies" class="tile-count">0</div>
+                </button>
+
+                <button type="button" class="home-tile tile-series focusable" data-nav="series">
+                    <div class="tile-icon">
+                        <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    </div>
+                    <div class="tile-title" data-i18n="series">المسلسلات</div>
+                    <div id="home-count-series" class="tile-count">0</div>
+                </button>
+            </div>
+
+            <div class="home-secondary-tiles">
+                <button type="button" class="mini-tile focusable" data-nav="favorites">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <span data-i18n="favorites">المفضلة</span>
+                    <span id="home-count-favs" class="mini-badge">0</span>
+                </button>
+                <button type="button" class="mini-tile focusable" data-nav="playlists">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    <span data-i18n="playlists">القوائم</span>
+                </button>
+                <button type="button" class="mini-tile focusable" data-nav="settings">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <span data-i18n="settings">الإعدادات</span>
+                </button>
+            </div>
+
+            <!-- Continue Watching Rail -->
+            <div id="home-recent-section" class="recent-section hidden">
+                <h3 class="section-heading" data-i18n="continueWatching">متابعة المشاهدة</h3>
+                <div id="home-recent-rail" class="recent-rail"></div>
+            </div>
+        </main>
+
+        <footer class="remote-footer" data-i18n="remoteHelp">
+            الأسهم للتنقل • OK للاختيار • Back للرجوع • أصفر للمفضلة
+        </footer>
+    </section>
+
+    <!-- ==================== LIVE TV SCREEN ==================== -->
+    <section id="screen-live" class="screen">
+        <header class="app-header compact">
+            <div class="header-left">
+                <button id="btn-live-back" class="icon-btn focusable" type="button" data-i18n="back">رجوع</button>
+                <h2 class="screen-title" data-i18n="liveTv">البث المباشر</h2>
+            </div>
+            <div class="header-right">
+                <button id="btn-live-search" class="icon-btn focusable" type="button" data-i18n="search">بحث</button>
+                <div class="live-clock" id="live-clock">00:00</div>
+            </div>
+        </header>
+
+        <div class="live-layout">
+            <aside class="sidebar-cats" id="live-categories"></aside>
+            <div class="live-channels-col" id="live-channels"></div>
+            <div class="live-preview-col">
+                <div class="preview-frame" id="live-preview-frame">
+                    <div class="preview-placeholder">
+                        <img src="assets/icon-117.png" alt="" class="preview-logo-big"/>
+                        <div id="live-preview-name" class="preview-ch-name">—</div>
+                        <p class="preview-hint" data-i18n="fullscreenHint">اضغط OK للمشاهدة بملء الشاشة</p>
+                    </div>
+                </div>
+                <div class="preview-actions">
+                    <button id="btn-live-fullscreen" class="btn-primary focusable" type="button" data-i18n="openFullscreen">ملء الشاشة</button>
+                    <button id="btn-live-fav" class="btn-secondary focusable" type="button" data-i18n="addToFav">إضافة للمفضلة</button>
+                </div>
+                <div class="epg-card">
+                    <div id="live-epg-content" class="epg-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MOVIES (VOD) SCREEN ==================== -->
+    <section id="screen-movies" class="screen">
+        <header class="app-header compact">
+            <div class="header-left">
+                <button id="btn-movies-back" class="icon-btn focusable" type="button" data-i18n="back">رجوع</button>
+                <h2 class="screen-title" data-i18n="movies">الأفلام</h2>
+            </div>
+            <div class="header-right">
+                <button id="btn-movies-search" class="icon-btn focusable" type="button" data-i18n="search">بحث</button>
+            </div>
+        </header>
+        <div class="catalog-layout">
+            <aside class="sidebar-cats" id="movies-categories"></aside>
+            <div class="poster-grid" id="movies-grid"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SERIES SCREEN ==================== -->
+    <section id="screen-series" class="screen">
+        <header class="app-header compact">
+            <div class="header-left">
+                <button id="btn-series-back" class="icon-btn focusable" type="button" data-i18n="back">رجوع</button>
+                <h2 class="screen-title" data-i18n="series">المسلسلات</h2>
+            </div>
+            <div class="header-right">
+                <button id="btn-series-search" class="icon-btn focusable" type="button" data-i18n="search">بحث</button>
+            </div>
+        </header>
+        <div class="catalog-layout">
+            <aside class="sidebar-cats" id="series-categories"></aside>
+            <div class="poster-grid" id="series-grid"></div>
+        </div>
+    </section>
+
+    <!-- ==================== FAVORITES SCREEN ==================== -->
+    <section id="screen-favorites" class="screen">
+        <header class="app-header compact">
+            <div class="header-left">
+                <button id="btn-fav-back" class="icon-btn focusable" type="button" data-i18n="back">رجوع</button>
+                <h2 class="screen-title" data-i18n="favorites">المفضلة</h2>
+            </div>
+            <div class="header-right">
+                <button id="btn-fav-clear-history" class="btn-chip focusable" type="button" data-i18n="clearHistory">مسح السجل</button>
+            </div>
+        </header>
+        <div class="fav-body">
+            <div id="favorites-grid" class="poster-grid wide"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SEARCH SCREEN ==================== -->
+    <section id="screen-search" class="screen">
+        <header class="app-header compact">
+            <div class="header-left">
+                <button id="btn-search-back" class="icon-btn focusable" type="button" data-i18n="back">رجوع</button>
+                <h2 class="screen-title" data-i18n="search">بحث</h2>
+            </div>
+        </header>
+        <div class="search-body">
+            <input id="inp-global-search" class="tv-input search-input focusable" type="text" placeholder="ابحث عن قناة، فيلم أو مسلسل..." data-i18n-ph="searchPlaceholder"/>
+            <div id="search-results" class="poster-grid wide"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SETTINGS SCREEN ==================== -->
+    <section id="screen-settings" class="screen">
+        <header class="app-header compact">
+            <div class="header-left">
+                <button id="btn-settings-back" class="icon-btn focusable" type="button" data-i18n="back">رجوع</button>
+                <h2 class="screen-title" data-i18n="settingsTitle">الإعدادات</h2>
+            </div>
+        </header>
+        <div class="settings-body" id="settings-container">
+            <!-- General & Playback -->
+            <div class="settings-card">
+                <h3 class="settings-sec-title" data-i18n="secGeneral">عام</h3>
+                <div class="setting-row">
+                    <span data-i18n="languageLabel">اللغة</span>
+                    <button id="set-lang-btn" class="btn-chip focusable" type="button">العربية</button>
+                </div>
+
+                <h3 class="settings-sec-title" data-i18n="secPlayback">التشغيل والبث</h3>
+                <div class="setting-row">
+                    <span data-i18n="playerEngineSetting">محرك التشغيل</span>
+                    <button id="set-engine-btn" class="btn-chip focusable" type="button"></button>
+                </div>
+                <div class="setting-row">
+                    <span data-i18n="streamFormatLabel">صيغة البث المباشر</span>
+                    <button id="set-format-btn" class="btn-chip focusable" type="button"></button>
+                </div>
+                <div class="setting-row">
+                    <span data-i18n="autoRefreshLabel">تحديث القائمة تلقائياً عند التشغيل</span>
+                    <button id="set-autorefresh-btn" class="btn-chip focusable" type="button"></button>
+                </div>
+                <div class="setting-row">
+                    <span data-i18n="autoReconnectLabel">إعادة الاتصال تلقائياً عند التقطع</span>
+                    <button id="set-autoreconnect-btn" class="btn-chip focusable" type="button"></button>
+                </div>
+
+                <h3 class="settings-sec-title" data-i18n="secParental">الرقابة الأبوية</h3>
+                <div class="setting-row">
+                    <span data-i18n="parentalEnableLabel">تفعيل الرقابة الأبوية</span>
+                    <button id="set-parental-btn" class="btn-chip focusable" type="button"></button>
+                </div>
+                <div class="setting-row">
+                    <span data-i18n="parentalPinLabel">رمز PIN (4 أرقام)</span>
+                    <button id="set-pin-btn" class="btn-chip focusable" type="button" data-i18n="changePin">تغيير الرمز</button>
+                </div>
+            </div>
+
+            <!-- Portal Code Registry -->
+            <div class="settings-card">
+                <h3 class="settings-sec-title" data-i18n="secPortal">إدارة أكواد البوابة (Portal Code)</h3>
+                <label class="field-label" data-i18n="portalApiUrlLabel">رابط سيرفر أكواد البوابة (JSON أو API)</label>
+                <div class="inline-form">
+                    <input id="set-portal-api" class="tv-input focusable" type="text" placeholder="https://example.com/portals.json" data-i18n-ph="portalApiUrlPh"/>
+                    <button id="btn-save-portal-api" class="btn-primary focusable" type="button" data-i18n="save">حفظ</button>
+                </div>
+                <p class="setup-hint" data-i18n="portalApiHint">يدعم ملف JSON ثابت (مثل GitHub Gist) أو رابط API يرجع {server}.</p>
+
+                <h4 class="sub-sec-title" data-i18n="localPortalsTitle">أكواد البوابة المحلية (Code → Server URL)</h4>
+                <div class="portal-add-grid">
+                    <input id="inp-map-code" class="tv-input focusable" type="text" placeholder="الكود" data-i18n-ph="codeShortLabel"/>
+                    <input id="inp-map-server" class="tv-input focusable" type="text" placeholder="http://server:8080" data-i18n-ph="serverUrlPh"/>
+                    <input id="inp-map-name" class="tv-input focusable" type="text" placeholder="اسم المزوّد" data-i18n-ph="portalNameShortLabel"/>
+                    <button id="btn-add-portal-map" class="btn-primary focusable" type="button" data-i18n="savePortalMapping">حفظ الكود</button>
+                </div>
+                <div id="portal-map-list" class="portal-map-list"></div>
+
+                <h3 class="settings-sec-title" data-i18n="secDevice">معلومات الجهاز والبيانات</h3>
+                <div class="device-info-grid">
+                    <div><span data-i18n="deviceInfoMac">MAC</span>: <strong id="set-mac">--</strong></div>
+                    <div><span data-i18n="deviceInfoId">Device ID</span>: <strong id="set-device-id">--</strong></div>
+                    <div><span data-i18n="versionLabel">الإصدار</span>: <strong>1.0.0</strong></div>
+                </div>
+                <div class="settings-action-row">
+                    <button id="btn-settings-refresh" class="btn-secondary focusable" type="button" data-i18n="refreshPlaylistBtn">تحديث القائمة الحالية</button>
+                    <button id="btn-settings-clear-cache" class="btn-secondary focusable" type="button" data-i18n="clearCacheBtn">مسح الذاكرة المؤقتة</button>
+                    <button id="btn-settings-reset" class="btn-danger focusable" type="button" data-i18n="resetAllBtn">مسح جميع البيانات</button>
+                </div>
+                <p class="disclaimer-text" data-i18n="disclaimer">0Nova Player هو مشغّل وسائط فقط ولا يحتوي أو يبيع أي قنوات أو اشتراكات.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FULLSCREEN PLAYER ==================== -->
+    <section id="screen-player" class="screen player-screen">
+        <object id="av-player" type="application/avplayer" style="display:none;"></object>
+        <video id="html5-player" playsinline style="display:none;"></video>
+
+        <div id="player-spinner" class="player-spinner hidden">
+            <div class="spinner-ring"></div>
+            <div id="player-spinner-text" data-i18n="playerBuffering">جاري التحميل...</div>
+        </div>
+
+        <div id="player-error-box" class="player-error-box hidden">
+            <p data-i18n="playerError">تعذّر تشغيل البث. تأكد من الرابط أو جرّب تغيير نوع المشغل من الإعدادات.</p>
+            <button id="btn-player-retry" class="btn-primary focusable" type="button" data-i18n="refresh">تحديث</button>
+            <button id="btn-player-close-err" class="btn-secondary focusable" type="button" data-i18n="back">رجوع</button>
+        </div>
+
+        <div id="player-osd" class="player-osd">
+            <div class="osd-top">
+                <div class="osd-title-wrap">
+                    <span id="osd-live-badge" class="osd-live-badge hidden" data-i18n="playerLiveBadge">مباشر</span>
+                    <h2 id="osd-title" class="osd-title"></h2>
+                    <div id="osd-subtitle" class="osd-subtitle"></div>
+                </div>
+                <div class="osd-meta-right">
+                    <span id="osd-engine-badge" class="osd-chip">HTML5</span>
+                    <span id="osd-clock" class="osd-clock">00:00</span>
+                </div>
+            </div>
+
+            <div class="osd-bottom">
+                <div id="osd-seek-wrap" class="osd-seek-wrap hidden">
+                    <span id="osd-time-cur">00:00</span>
+                    <div class="osd-seek-bar"><div id="osd-seek-fill" class="osd-seek-fill"></div></div>
+                    <span id="osd-time-dur">00:00</span>
+                </div>
+                <div class="osd-controls">
+                    <button id="btn-p-back" class="osd-btn focusable" type="button" data-i18n="back">رجوع</button>
+                    <button id="btn-p-prev" class="osd-btn focusable" type="button">⏮</button>
+                    <button id="btn-p-rw" class="osd-btn focusable" type="button">-15s</button>
+                    <button id="btn-p-play" class="osd-btn osd-btn-main focusable" type="button">❚❚</button>
+                    <button id="btn-p-ff" class="osd-btn focusable" type="button">+15s</button>
+                    <button id="btn-p-next" class="osd-btn focusable" type="button">⏭</button>
+                    <button id="btn-p-fav" class="osd-btn focusable" type="button">★</button>
+                    <button id="btn-p-aspect" class="osd-btn focusable" type="button" data-i18n="playerAspect">الأبعاد</button>
+                    <button id="btn-p-tracks" class="osd-btn focusable" type="button" data-i18n="playerTracks">الصوت والترجمة</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== DETAIL MODAL (MOVIES & SERIES) ==================== -->
+    <div id="modal-detail" class="modal-overlay">
+        <div class="modal-panel detail-panel">
+            <img id="detail-poster" class="detail-poster" alt=""/>
+            <div class="detail-info">
+                <h2 id="detail-title" class="detail-title"></h2>
+                <div id="detail-meta" class="detail-meta"></div>
+                <p id="detail-plot" class="detail-plot"></p>
+                <div class="detail-actions">
+                    <button id="btn-detail-play" class="btn-primary focusable" type="button" data-i18n="watchNow">مشاهدة الآن</button>
+                    <button id="btn-detail-fav" class="btn-secondary focusable" type="button" data-i18n="addToFav">إضافة للمفضلة</button>
+                    <button id="btn-detail-close" class="btn-chip focusable" type="button" data-i18n="close">إغلاق</button>
+                </div>
+                <div id="detail-seasons-wrap" class="seasons-wrap hidden">
+                    <div id="detail-seasons-tabs" class="seasons-tabs"></div>
+                    <div id="detail-episodes-list" class="episodes-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TRACKS MODAL ==================== -->
+    <div id="modal-tracks" class="modal-overlay">
+        <div class="modal-panel small-panel">
+            <h3 data-i18n="playerTracks">الصوت والترجمة</h3>
+            <div id="tracks-content"></div>
+            <button id="btn-tracks-close" class="btn-chip focusable" type="button" data-i18n="close">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- ==================== PIN MODAL ==================== -->
+    <div id="modal-pin" class="modal-overlay">
+        <div class="modal-panel small-panel">
+            <h3 id="pin-modal-title" data-i18n="enterPinTitle">أدخل رمز PIN</h3>
+            <input id="inp-pin" class="tv-input pin-input focusable" type="password" maxlength="4" placeholder="••••"/>
+            <div id="pin-error" class="form-error hidden"></div>
+            <div class="modal-btns">
+                <button id="btn-pin-ok" class="btn-primary focusable" type="button" data-i18n="ok">حسناً</button>
+                <button id="btn-pin-cancel" class="btn-secondary focusable" type="button" data-i18n="cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LOADING OVERLAY ==================== -->
+    <div id="loading-overlay" class="modal-overlay">
+        <div class="loading-box">
+            <div class="spinner-ring"></div>
+            <p id="loading-text" data-i18n="loadingContent">جاري تحميل المحتوى...</p>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Optional HLS.js for browser / older WebView playback -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
+
+    <!-- App Modules -->
+    <script src="js/i18n.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/tizen-platform.js"></script>
+    <script src="js/qrcode.js"></script>
+    <script src="js/portal-resolver.js"></script>
+    <script src="js/demo-data.js"></script>
+    <script src="js/iptv-api.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/focus-manager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
